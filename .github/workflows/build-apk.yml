@@ -1,0 +1,38 @@
+name: Generar APK Terra Vida 3.0
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraer Terra Vida 3.0
+        run: |
+          unzip -q Terra_Vida_3_0_Proyecto_Completo.zip -d /tmp/terra
+          cp -R /tmp/terra/TerraVida_3_0/. .
+
+      - name: Generar APK
+        run: gradle :app:assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terra-Vida-3.0-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
